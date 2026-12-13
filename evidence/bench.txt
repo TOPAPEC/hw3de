@@ -1,0 +1,21 @@
+SQLite 3.45.1
+rows 33
+SCAN dirty
+SCAN events
+USE TEMP B-TREE FOR GROUP BY
+median ms 0.0632 groups 4
+SCAN dirty
+SEARCH events USING INDEX by_day (<expr>=? AND mag>?)
+USE TEMP B-TREE FOR GROUP BY
+median ms 0.057 groups 4
+same rows OK
+rows 33000
+SCAN dirty
+SCAN events
+USE TEMP B-TREE FOR GROUP BY
+median ms 8.6271 groups 4
+SCAN dirty
+SEARCH events USING INDEX by_day (<expr>=? AND mag>?)
+USE TEMP B-TREE FOR GROUP BY
+median ms 0.0489 groups 4
+same rows OK

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Землетрясения за неделю · USGS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f3;color:#182f3a;font:16px Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,92%);margin:32px auto}
+header,section,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid #d5dddc;padding-bottom:18px}
+header strong{display:flex;align-items:center;gap:10px;font-size:17px}
+small,footer,header span,.sub{color:#536970;font-size:14px}
+section{margin:28px 0}
+h1,h2,p{margin:0}
+h1{font-size:35px;letter-spacing:-1.3px}
+h2{font-size:20px;letter-spacing:-.4px}
+nav{gap:4px;padding:4px;background:#dfe7e5;border-radius:12px}
+button{color:#345059;font:bold 15px Arial;background:none;cursor:pointer;border:none;padding:10px 15px;border-radius:9px}
+button:hover{background:#edf1f0}
+button[aria-pressed=true]{color:white;background:#193945}
+.cards,.plots{display:grid;gap:16px;grid-template-columns:repeat(3,1fr)}
+article{background:white;border-radius:17px;padding:24px 26px;border:1px solid #dde5e3;min-width:0}
+.cards article:first-child{background:#173944;color:white;border-color:#173944}
+.cards article:first-child .sub{color:#d2e7e6}
+.cards p{font-size:16px}
+.value{display:inline-block;font-size:46px;letter-spacing:-1.7px;margin:12px 0 7px}
+.unit{font-size:20px;padding-left:7px}
+.plots{grid-template-columns:1.55fr 1fr;margin-top:16px}
+.plots .sub{margin-top:7px}
+#chart{display:flex;gap:4%;height:220px;align-items:end;position:relative;margin:30px 0 30px;padding:0 2%;border-bottom:1px solid #c8d6d3;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),#e8eeed calc(25% - 1px) 25%)}
+.col{position:relative;flex:1;background:#198679;border-radius:7px 7px 0 0;text-align:center}
+.col.top{background:#e16b43}
+.bar-n,.date{position:absolute;left:0;right:0}
+.bar-n{top:-24px}
+.date{bottom:-28px;font-size:14px;color:#52666e}
+#groups{margin-top:24px}
+.row{margin:0 0 11px;font-size:16px}
+.row b{margin-left:auto}
+.row span{color:#536970;text-align:right;width:60px;font-size:14px}
+.track{height:11px;background:#edf2f1;border-radius:6px;margin-bottom:26px}
+.fill{height:100%;border-radius:6px;background:#198679}
+footer{padding:18px 2px;line-height:1.5}
+@media(max-width:900px){
+section,footer{align-items:start;flex-direction:column}
+.plots{grid-template-columns:1fr}
+article{padding:18px}
+}
+@media(max-width:650px){
+.cards{grid-template-columns:1fr}
+.cards article{display:grid;grid-template-columns:1fr auto;align-items:center}
+.cards .sub{grid-column:1;grid-row:2}
+.cards div{grid-row:1/3;grid-column:2}
+.value{font-size:34px;margin:0}
+h1{font-size:28px}
+button{padding:10px}
+header{flex-wrap:wrap}
+}
+</style>
+<main>
+<header>
+<strong><svg width="41" height="28" viewBox="0 0 41 28" aria-hidden="true"><path d="M1 15h8l4-8 5 19 5-24 5 19 4-9 3 3h5" fill="none" stroke="#198679" stroke-width="2.8" stroke-linejoin="round"/></svg>Каталог USGS</strong>
+<span>Весь мир · 1–7 января 2024 · UTC</span>
+</header>
+<section>
+<h1>Землетрясения за неделю</h1>
+<nav aria-label="Минимальная магнитуда">
+<button value="5">M ≥ 5,0</button><button value="5.5">M ≥ 5,5</button><button value="6">M ≥ 6,0</button>
+</nav>
+</section>
+<div class="cards" aria-live="polite">
+<article><p>Землетрясения</p><div><b class="value"></b><span class="unit">шт.</span></div><p class="sub">По одному на каждый ID</p></article>
+<article><p>Средняя глубина</p><div><b class="value"></b><span class="unit">км</span></div><p class="sub">По всем выбранным событиям</p></article>
+<article><p>Максимальная магнитуда</p><div><b class="value"></b><span class="unit">M</span></div><p class="sub" id="peak"></p></article>
+</div>
+<div class="plots">
+<article><h2>События по дням</h2><p class="sub">Январь, UTC · шт.</p><div id="chart"></div></article>
+<article><h2>Глубина очага</h2><p class="sub">Число событий и доля от выбранных</p><div id="groups"></div></article>
+</div>
+<footer><span>USGS · выборка из ДЗ2 с учебной правкой магнитуды и остальными событиями недели</span><span>Источник данных · daily</span></footer>
+</main>
+<script>
+const rows=DATA_ROWS
+const days=[...new Set(rows.map(r=>r[0]))]
+const sum=(a,i)=>a.reduce((s,r)=>s+r[i],0)
+const fmt=x=>x.toFixed(1).replace('.',',')
+const btn=document.querySelectorAll('button')
+function draw(m){
+    for(let b of btn) b.setAttribute('aria-pressed',+b.value==m)
+    let a=rows.filter(r=>r[2]>=m)
+    let n=sum(a,3), p=Math.max(...a.map(r=>r[5]))
+    let vals=[n,n?fmt(sum(a,4)/n):'−',n?fmt(p):'−']
+    document.querySelectorAll('.value').forEach((el,i)=>el.textContent=vals[i])
+    document.querySelector('#peak').textContent=n?+a.find(r=>r[5]==p)[0].slice(-2)+' января':'Нет событий'
+    let d=days.map(t=>sum(a.filter(r=>r[0]==t),3))
+    let max=Math.max(...d,1)
+    document.querySelector('#chart').innerHTML=d.map((x,i)=>
+        '<div class="col '+(x==max?'top':'')+'" style="height:'+90*x/max+'%"><b class="bar-n">'+x+'</b><span class="date">'+days[i].slice(-2)+'</span></div>'
+    ).join('')
+    document.querySelector('#groups').innerHTML=['Менее 20 км','От 20 до 70 км','70 км и глубже'].map((s,i)=>{
+        let k=sum(a.filter(r=>r[1]==i),3), w=100*k/(n||1)
+        return '<div class="row">'+s+'<b class="count">'+k+'</b><span>'+fmt(w)+'%</span></div><div class="track"><div class="fill" style="width:'+w+'%"></div></div>'
+    }).join('')
+}
+for(let b of btn) b.onclick=()=>draw(+b.value)
+draw(5)
+</script>
+</html>

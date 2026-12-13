@@ -1,0 +1,16 @@
+b01 updated: ['2024-01-01']
+keys, nulls, counts, depths, peaks OK 3 groups 4 events
+rest updated: ['2024-01-01', '2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05', '2024-01-06', '2024-01-07']
+keys, nulls, counts, depths, peaks OK 17 groups 32 events
+before: [('2024-01-01', 0, 5.0, 6, 60.0, 5.2), ('2024-01-01', 0, 5.5, 4, 40.0, 5.8), ('2024-01-01', 0, 6.0, 2, 20.0, 7.5)]
+b02 updated: ['2024-01-01']
+keys, nulls, counts, depths, peaks OK 18 groups 33 events
+after: [('2024-01-01', 0, 5.0, 6, 60.0, 5.2), ('2024-01-01', 0, 5.5, 4, 40.0, 5.9), ('2024-01-01', 0, 6.0, 2, 20.0, 7.5), ('2024-01-01', 2, 5.0, 1, 81.212, 5.3)]
+b02 updated: []
+keys, nulls, counts, depths, peaks OK 18 groups 33 events
+repeat OK
+keys, nulls, counts, depths, peaks OK 18 groups 33 events
+saved daily matches replay
+M >= 5 daily: (33, 39.0, 7.5) events: (33, 39.0, 7.5)
+M >= 5.5 daily: (12, 34.5, 7.5) events: (12, 34.5, 7.5)
+M >= 6 daily: (2, 10.0, 7.5) events: (2, 10.0, 7.5)
