@@ -1,0 +1,13 @@
+.env
+*.db*
+*.sqlite*
+__pycache__/
+.venv/
+.uv-cache/
+.vscode/
+*.parquet
+*.zip
+*.log
+target/
+node_modules/
+volumes/
